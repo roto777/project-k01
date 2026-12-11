@@ -14,49 +14,41 @@
 
 <style>
 
+* { box-sizing: border-box; }
+
 body {
 
   font-family: sans-serif;
 
   background: #101820;
 
-  color: #ffffff;
+  color: #fff;
 
   margin: 0;
 
-  padding: 20px;
+  padding: 16px;
 
 }
 
-h1 {
+main { max-width: 700px; margin: auto; }
 
-  font-size: 24px;
+h1 { text-align: center; font-size: 24px; }
 
-  text-align: center;
-
-}
-
-.subtitle {
-
-  color: #9caab8;
-
-  text-align: center;
-
-  font-size: 14px;
-
-}
+h2 { font-size: 18px; }
 
 .panel {
 
   background: #1c2835;
 
-  padding: 20px;
+  padding: 16px;
 
-  border-radius: 16px;
+  border-radius: 14px;
 
-  margin-top: 24px;
+  margin: 16px 0;
 
 }
+
+.sub { color: #9caab8; font-size: 13px; }
 
 .numbers {
 
@@ -64,51 +56,99 @@ h1 {
 
   justify-content: center;
 
-  gap: 6px;
+  gap: 5px;
 
-  margin: 24px 0;
+  margin: 20px 0;
 
 }
 
 .ball {
 
-  display: flex;
+  display: grid;
 
-  align-items: center;
+  place-items: center;
 
-  justify-content: center;
+  width: 40px;
 
-  width: 42px;
-
-  height: 42px;
+  height: 40px;
 
   border-radius: 50%;
 
   background: #16856c;
 
-  font-size: 18px;
-
   font-weight: bold;
+
+}
+
+button, select {
+
+  width: 100%;
+
+  padding: 13px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  font-size: 16px;
+
+  margin: 6px 0;
 
 }
 
 button {
 
-  width: 100%;
-
-  padding: 16px;
-
-  border: none;
-
-  border-radius: 10px;
-
   background: #16856c;
 
   color: white;
 
-  font-size: 16px;
+}
 
-  font-weight: bold;
+select {
+
+  background: #304052;
+
+  color: white;
+
+}
+
+table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+
+}
+
+th, td {
+
+  padding: 9px 4px;
+
+  text-align: center;
+
+  border-bottom: 1px solid #304052;
+
+}
+
+.bar {
+
+  background: #16856c;
+
+  height: 10px;
+
+  border-radius: 3px;
+
+}
+
+.track {
+
+  background: #304052;
+
+  border-radius: 3px;
+
+  min-width: 55px;
 
 }
 
@@ -118,77 +158,411 @@ button {
 
 <body>
 
+<main>
+
 <h1>PROJECT K01</h1>
 
-<p class="subtitle">Number Analysis System</p>
+<p class="sub" style="text-align:center">
+
+Number Analysis System
+
+</p>
 
 <div class="panel">
 
-  <h2>ロト6 番号生成</h2>
+<h2>データ取得状況</h2>
 
-  <div class="numbers" id="numbers">
+<p id="status">読み込み中...</p>
 
-    <span class="ball">--</span>
+<p id="latest" class="sub"></p>
 
-    <span class="ball">--</span>
+<div id="winning" class="numbers"></div>
 
-    <span class="ball">--</span>
-
-    <span class="ball">--</span>
-
-    <span class="ball">--</span>
-
-    <span class="ball">--</span>
-
-  </div>
-
-  <button onclick="generate()">
-
-    番号を生成
-
-  </button>
+<p id="bonus" class="sub"></p>
 
 </div>
 
+<div class="panel">
+
+<h2>番号生成</h2>
+
+<div id="numbers" class="numbers"></div>
+
+<button onclick="generate()">番号を生成</button>
+
+<p class="sub">完全ランダム方式</p>
+
+</div>
+
+<div class="panel">
+
+<h2>数字別統計分析</h2>
+
+<label>分析対象期間</label>
+
+<select id="period" onchange="analyze()">
+
+<option value="10">直近10回</option>
+
+<option value="30">直近30回</option>
+
+<option value="50">直近50回</option>
+
+<option value="100" selected>直近100回</option>
+
+<option value="300">直近300回</option>
+
+<option value="0">全期間</option>
+
+</select>
+
+<label>並び替え</label>
+
+<select id="order" onchange="analyze()">
+
+<option value="frequency">出現回数が多い順</option>
+
+<option value="rare">出現回数が少ない順</option>
+
+<option value="gap">未出現期間が長い順</option>
+
+<option value="number">数字順</option>
+
+</select>
+
+<p id="summary" class="sub"></p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>数字</th>
+
+<th>出現</th>
+
+<th>頻度</th>
+
+<th>グラフ</th>
+
+<th>未出現</th>
+
+</tr>
+
+</thead>
+
+<tbody id="ranking"></tbody>
+
+</table>
+
+<p class="sub">
+
+未出現は最新抽選からの経過回数です。
+
+ボーナス数字は集計に含みません。
+
+</p>
+
+</div>
+
+<p class="sub">
+
+過去の出現傾向は将来の当選を保証しません。
+
+</p>
+
+</main>
+
 <script>
+
+let data = [];
+
+function balls(nums) {
+
+  return nums.map(n =>
+
+    '<span class="ball">' +
+
+    String(n).padStart(2, "0") +
+
+    '</span>'
+
+  ).join("");
+
+}
 
 function generate() {
 
   const pool = Array.from(
 
-    {length: 43}, (_, i) => i + 1
+    {length:43}, (_,i)=>i+1
 
   );
 
   const result = [];
 
-  for (let i = 0; i < 6; i++) {
+  for(let i=0;i<6;i++){
 
-    const index = Math.floor(
+    const j = Math.floor(
 
-      Math.random() * pool.length
+      Math.random()*pool.length
 
     );
 
-    result.push(pool.splice(index, 1)[0]);
+    result.push(pool.splice(j,1)[0]);
 
   }
 
-  result.sort((a, b) => a - b);
+  result.sort((a,b)=>a-b);
 
-  document.getElementById("numbers").innerHTML =
+  document.getElementById("numbers")
 
-    result.map(n =>
-
-      '<span class="ball">' +
-
-      String(n).padStart(2, "0") +
-
-      '</span>'
-
-    ).join("");
+    .innerHTML = balls(result);
 
 }
+
+async function loadData() {
+
+  try {
+
+    const response = await fetch(
+
+      "./loto6-1-2162.csv",
+
+      {cache:"no-store"}
+
+    );
+
+    if(!response.ok){
+
+      throw new Error("CSV取得失敗");
+
+    }
+
+    const csv = await response.text();
+
+    data = csv.replace(/^\uFEFF/,"")
+
+      .trim()
+
+      .split(/\r?\n/)
+
+      .slice(1)
+
+      .map(line=>{
+
+        const c = line.split(",")
+
+          .map(v=>v.trim().replace(/^"|"$/g,""));
+
+        return {
+
+          round:Number(c[0]),
+
+          date:c[1],
+
+          nums:c.slice(2,8).map(Number),
+
+          bonus:Number(c[8])
+
+        };
+
+      })
+
+      .filter(d=>
+
+        Number.isInteger(d.round) &&
+
+        d.round>0 &&
+
+        d.nums.length===6 &&
+
+        new Set(d.nums).size===6 &&
+
+        d.nums.every(n=>
+
+          Number.isInteger(n) &&
+
+          n>=1 && n<=43
+
+        )
+
+      )
+
+      .sort((a,b)=>a.round-b.round);
+
+    data = Array.from(
+
+      new Map(data.map(d=>[d.round,d])).values()
+
+    );
+
+    if(!data.length){
+
+      throw new Error("有効なデータなし");
+
+    }
+
+    const last = data[data.length-1];
+
+    document.getElementById("status")
+
+      .textContent =
+
+      data.length+"回分 読み込み完了";
+
+    document.getElementById("latest")
+
+      .textContent =
+
+      "最新：第"+last.round+"回 "+last.date;
+
+    document.getElementById("winning")
+
+      .innerHTML = balls(last.nums);
+
+    document.getElementById("bonus")
+
+      .textContent =
+
+      "ボーナス数字："+last.bonus;
+
+    analyze();
+
+  } catch(e) {
+
+    document.getElementById("status")
+
+      .textContent = "エラー："+e.message;
+
+  }
+
+}
+
+function analyze() {
+
+  if(!data.length) return;
+
+  const period = Number(
+
+    document.getElementById("period").value
+
+  );
+
+  const order =
+
+    document.getElementById("order").value;
+
+  const target = period===0
+
+    ? data : data.slice(-period);
+
+  const stats = Array.from(
+
+    {length:43}, (_,i)=>{
+
+      const n = i+1;
+
+      const count = target.filter(
+
+        d=>d.nums.includes(n)
+
+      ).length;
+
+      let gap = 0;
+
+      for(let j=data.length-1;j>=0;j--){
+
+        if(data[j].nums.includes(n)) break;
+
+        gap++;
+
+      }
+
+      return {
+
+        n,
+
+        count,
+
+        gap,
+
+        rate:count/target.length*100
+
+      };
+
+    }
+
+  );
+
+  if(order==="frequency"){
+
+    stats.sort((a,b)=>b.count-a.count);
+
+  }else if(order==="rare"){
+
+    stats.sort((a,b)=>a.count-b.count);
+
+  }else if(order==="gap"){
+
+    stats.sort((a,b)=>b.gap-a.gap);
+
+  }else{
+
+    stats.sort((a,b)=>a.n-b.n);
+
+  }
+
+  const max = Math.max(
+
+    1,...stats.map(s=>s.count)
+
+  );
+
+  document.getElementById("summary")
+
+    .textContent =
+
+    "対象："+target.length+"回 / 理論出現率：13.95%";
+
+  document.getElementById("ranking")
+
+    .innerHTML = stats.map(s=>`
+
+      <tr>
+
+        <td>${s.n}</td>
+
+        <td>${s.count}回</td>
+
+        <td>${s.rate.toFixed(1)}%</td>
+
+        <td>
+
+          <div class="track">
+
+            <div class="bar"
+
+              style="width:${s.count/max*100}%">
+
+            </div>
+
+          </div>
+
+        </td>
+
+        <td>${s.gap}回</td>
+
+      </tr>
+
+    `).join("");
+
+}
+
+generate();
+
+loadData();
 
 </script>
 
