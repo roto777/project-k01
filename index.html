@@ -14,143 +14,137 @@
 
 <style>
 
-* { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-body {
+body{
 
-  font-family: sans-serif;
+  font-family:sans-serif;
 
-  background: #101820;
+  background:#101820;
 
-  color: #fff;
+  color:#fff;
 
-  margin: 0;
+  margin:0;
 
-  padding: 16px;
-
-}
-
-main { max-width: 700px; margin: auto; }
-
-h1 { text-align: center; font-size: 24px; }
-
-h2 { font-size: 18px; }
-
-.panel {
-
-  background: #1c2835;
-
-  padding: 16px;
-
-  border-radius: 14px;
-
-  margin: 16px 0;
+  padding:16px
 
 }
 
-.sub { color: #9caab8; font-size: 13px; }
+main{max-width:700px;margin:auto}
 
-.numbers {
+h1{text-align:center;font-size:24px}
 
-  display: flex;
+h2{font-size:18px}
 
-  justify-content: center;
+.panel{
 
-  gap: 5px;
+  background:#1c2835;
 
-  margin: 20px 0;
+  padding:16px;
 
-}
+  border-radius:14px;
 
-.ball {
-
-  display: grid;
-
-  place-items: center;
-
-  width: 40px;
-
-  height: 40px;
-
-  border-radius: 50%;
-
-  background: #16856c;
-
-  font-weight: bold;
+  margin:16px 0
 
 }
 
-button, select {
+.sub{color:#9caab8;font-size:13px}
 
-  width: 100%;
+.numbers{
 
-  padding: 13px;
+  display:flex;
 
-  border: none;
+  justify-content:center;
 
-  border-radius: 8px;
+  gap:5px;
 
-  font-size: 16px;
-
-  margin: 6px 0;
+  margin:20px 0
 
 }
 
-button {
+.ball{
 
-  background: #16856c;
+  display:grid;
 
-  color: white;
+  place-items:center;
 
-}
+  width:40px;
 
-select {
+  height:40px;
 
-  background: #304052;
+  border-radius:50%;
 
-  color: white;
+  background:#16856c;
 
-}
-
-table {
-
-  width: 100%;
-
-  border-collapse: collapse;
-
-  font-size: 13px;
+  font-weight:bold
 
 }
 
-th, td {
+button,select{
 
-  padding: 9px 4px;
+  width:100%;
 
-  text-align: center;
+  padding:13px;
 
-  border-bottom: 1px solid #304052;
+  border:0;
 
-}
+  border-radius:8px;
 
-.bar {
+  font-size:16px;
 
-  background: #16856c;
-
-  height: 10px;
-
-  border-radius: 3px;
+  margin:8px 0 14px
 
 }
 
-.track {
+button{background:#16856c;color:white}
 
-  background: #304052;
+button:disabled{opacity:.5}
 
-  border-radius: 3px;
+select{background:#304052;color:white}
 
-  min-width: 55px;
+table{
+
+  width:100%;
+
+  border-collapse:collapse;
+
+  font-size:12px
 
 }
+
+th,td{
+
+  padding:10px 4px;
+
+  text-align:center;
+
+  border-bottom:1px solid #304052
+
+}
+
+.track{
+
+  background:#304052;
+
+  border-radius:3px;
+
+  min-width:45px
+
+}
+
+.bar{
+
+  background:#16856c;
+
+  height:10px;
+
+  border-radius:3px
+
+}
+
+.scroll{overflow-x:auto}
+
+label{font-size:14px}
 
 </style>
 
@@ -184,13 +178,133 @@ Number Analysis System
 
 <div class="panel">
 
-<h2>番号生成</h2>
+<h2>予測番号生成</h2>
+
+<label>分析対象期間</label>
+
+<select id="window">
+
+<option value="10">直近10回</option>
+
+<option value="30">直近30回</option>
+
+<option value="50">直近50回</option>
+
+<option value="100" selected>直近100回</option>
+
+<option value="300">直近300回</option>
+
+</select>
+
+<label>予測アルゴリズム</label>
+
+<select id="method">
+
+<option value="random">完全ランダム</option>
+
+<option value="hot">高頻度方式</option>
+
+<option value="cold">低頻度方式</option>
+
+<option value="gap">未出現方式</option>
+
+<option value="pair">ペア分析方式</option>
+
+<option value="mix">複合分析方式</option>
+
+</select>
 
 <div id="numbers" class="numbers"></div>
 
-<button onclick="generate()">番号を生成</button>
+<button id="generateButton" onclick="generate()" disabled>
 
-<p class="sub">完全ランダム方式</p>
+予測番号を生成
+
+</button>
+
+<p id="predictionInfo" class="sub"></p>
+
+</div>
+
+<div class="panel">
+
+<h2>バックテスト</h2>
+
+<label>検証対象期間</label>
+
+<select id="testCount">
+
+<option value="100">過去100回</option>
+
+<option value="300">過去300回</option>
+
+<option value="500" selected>過去500回</option>
+
+<option value="1000">過去1000回</option>
+
+<option value="0">検証可能な全期間</option>
+
+</select>
+
+<button id="testButton" onclick="backtest()" disabled>
+
+全アルゴリズムを検証
+
+</button>
+
+<p id="testStatus" class="sub"></p>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>方式</th>
+
+<th>平均一致</th>
+
+<th>3個以上</th>
+
+</tr>
+
+</thead>
+
+<tbody id="testResult"></tbody>
+
+</table>
+
+</div>
+
+<p class="sub">ランダム選択の理論平均：0.8372個</p>
+
+<h2>一致数の内訳</h2>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>方式</th>
+
+<th>0</th><th>1</th><th>2</th>
+
+<th>3</th><th>4</th><th>5</th><th>6</th>
+
+</tr>
+
+</thead>
+
+<tbody id="distribution"></tbody>
+
+</table>
+
+</div>
 
 </div>
 
@@ -258,9 +372,9 @@ Number Analysis System
 
 <p class="sub">
 
-未出現は最新抽選からの経過回数です。
-
 ボーナス数字は集計に含みません。
+
+未出現期間は全履歴から計算します。
 
 </p>
 
@@ -268,7 +382,9 @@ Number Analysis System
 
 <p class="sub">
 
-過去の出現傾向は将来の当選を保証しません。
+過去の傾向は将来の当選を保証しません。
+
+公平な抽選では全組み合わせの当選確率は同じです。
 
 </p>
 
@@ -276,15 +392,33 @@ Number Analysis System
 
 <script>
 
-let data = [];
+let data=[];
 
-function balls(nums) {
+const methods={
 
-  return nums.map(n =>
+  random:"ランダム",
 
-    '<span class="ball">' +
+  hot:"高頻度",
 
-    String(n).padStart(2, "0") +
+  cold:"低頻度",
+
+  gap:"未出現",
+
+  pair:"ペア分析",
+
+  mix:"複合分析"
+
+};
+
+const $=id=>document.getElementById(id);
+
+function balls(nums){
+
+  return nums.map(n=>
+
+    '<span class="ball">'+
+
+    String(n).padStart(2,"0")+
 
     '</span>'
 
@@ -292,41 +426,11 @@ function balls(nums) {
 
 }
 
-function generate() {
+async function loadData(){
 
-  const pool = Array.from(
+  try{
 
-    {length:43}, (_,i)=>i+1
-
-  );
-
-  const result = [];
-
-  for(let i=0;i<6;i++){
-
-    const j = Math.floor(
-
-      Math.random()*pool.length
-
-    );
-
-    result.push(pool.splice(j,1)[0]);
-
-  }
-
-  result.sort((a,b)=>a-b);
-
-  document.getElementById("numbers")
-
-    .innerHTML = balls(result);
-
-}
-
-async function loadData() {
-
-  try {
-
-    const response = await fetch(
+    const response=await fetch(
 
       "./loto6-1-2162.csv",
 
@@ -340,9 +444,9 @@ async function loadData() {
 
     }
 
-    const csv = await response.text();
+    const csv=await response.text();
 
-    data = csv.replace(/^\uFEFF/,"")
+    data=csv.replace(/^\uFEFF/,"")
 
       .trim()
 
@@ -352,9 +456,11 @@ async function loadData() {
 
       .map(line=>{
 
-        const c = line.split(",")
+        const c=line.split(",").map(v=>
 
-          .map(v=>v.trim().replace(/^"|"$/g,""));
+          v.trim().replace(/^"|"$/g,"")
+
+        );
 
         return {
 
@@ -372,19 +478,17 @@ async function loadData() {
 
       .filter(d=>
 
-        Number.isInteger(d.round) &&
+        Number.isInteger(d.round)&&
 
-        d.round>0 &&
+        d.round>0&&
 
-        d.nums.length===6 &&
+        d.nums.length===6&&
 
-        new Set(d.nums).size===6 &&
+        new Set(d.nums).size===6&&
 
         d.nums.every(n=>
 
-          Number.isInteger(n) &&
-
-          n>=1 && n<=43
+          Number.isInteger(n)&&n>=1&&n<=43
 
         )
 
@@ -392,7 +496,7 @@ async function loadData() {
 
       .sort((a,b)=>a.round-b.round);
 
-    data = Array.from(
+    data=Array.from(
 
       new Map(data.map(d=>[d.round,d])).values()
 
@@ -404,163 +508,427 @@ async function loadData() {
 
     }
 
-    const last = data[data.length-1];
+    const last=data[data.length-1];
 
-    document.getElementById("status")
-
-      .textContent =
+    $("status").textContent=
 
       data.length+"回分 読み込み完了";
 
-    document.getElementById("latest")
-
-      .textContent =
+    $("latest").textContent=
 
       "最新：第"+last.round+"回 "+last.date;
 
-    document.getElementById("winning")
+    $("winning").innerHTML=balls(last.nums);
 
-      .innerHTML = balls(last.nums);
-
-    document.getElementById("bonus")
-
-      .textContent =
+    $("bonus").textContent=
 
       "ボーナス数字："+last.bonus;
 
+    $("generateButton").disabled=false;
+
+    $("testButton").disabled=false;
+
     analyze();
 
-  } catch(e) {
+    generate();
 
-    document.getElementById("status")
+  }catch(e){
 
-      .textContent = "エラー："+e.message;
+    $("status").textContent="エラー："+e.message;
 
   }
 
 }
 
-function analyze() {
+function getStats(history,windowSize){
 
-  if(!data.length) return;
+  const recent=history.slice(-windowSize);
 
-  const period = Number(
+  const freq=Array(44).fill(0);
 
-    document.getElementById("period").value
+  const gap=Array(44).fill(history.length);
+
+  const pair=Array.from(
+
+    {length:44},()=>Array(44).fill(0)
 
   );
 
-  const order =
+  recent.forEach(d=>{
 
-    document.getElementById("order").value;
+    d.nums.forEach(n=>freq[n]++);
 
-  const target = period===0
+    for(let i=0;i<6;i++){
 
-    ? data : data.slice(-period);
+      for(let j=i+1;j<6;j++){
 
-  const stats = Array.from(
+        const a=d.nums[i];
 
-    {length:43}, (_,i)=>{
+        const b=d.nums[j];
 
-      const n = i+1;
+        pair[a][b]++;
 
-      const count = target.filter(
-
-        d=>d.nums.includes(n)
-
-      ).length;
-
-      let gap = 0;
-
-      for(let j=data.length-1;j>=0;j--){
-
-        if(data[j].nums.includes(n)) break;
-
-        gap++;
+        pair[b][a]++;
 
       }
 
-      return {
+    }
 
-        n,
+  });
 
-        count,
+  for(let i=history.length-1;i>=0;i--){
 
-        gap,
+    for(const n of history[i].nums){
 
-        rate:count/target.length*100
+      if(gap[n]===history.length){
 
-      };
+        gap[n]=history.length-1-i;
+
+      }
 
     }
+
+  }
+
+  return {freq,gap,pair};
+
+}
+
+function predict(method,stats){
+
+  const pool=Array.from(
+
+    {length:43},(_,i)=>i+1
+
+  );
+
+  const result=[];
+
+  const {freq,gap,pair}=stats;
+
+  const maxF=Math.max(1,...freq);
+
+  const maxG=Math.max(1,...gap);
+
+  const maxP=Math.max(1,...pair.flat());
+
+  while(result.length<6){
+
+    const weights=pool.map(n=>{
+
+      const f=freq[n]/maxF;
+
+      const g=gap[n]/maxG;
+
+      const p=result.length
+
+        ? result.reduce(
+
+          (sum,k)=>sum+pair[n][k],0
+
+        )/(result.length*maxP)
+
+        : f;
+
+      switch(method){
+
+        case "hot":
+
+          return 0.1+f;
+
+        case "cold":
+
+          return 0.1+1-f;
+
+        case "gap":
+
+          return 0.1+g;
+
+        case "pair":
+
+          return 0.1+p;
+
+        case "mix":
+
+          return 0.1+0.4*f+0.3*g+0.3*p;
+
+        default:
+
+          return 1;
+
+      }
+
+    });
+
+    const total=weights.reduce(
+
+      (a,b)=>a+b,0
+
+    );
+
+    let r=Math.random()*total;
+
+    let index=0;
+
+    while(index<weights.length-1){
+
+      r-=weights[index];
+
+      if(r<0)break;
+
+      index++;
+
+    }
+
+    result.push(pool.splice(index,1)[0]);
+
+  }
+
+  return result.sort((a,b)=>a-b);
+
+}
+
+function generate(){
+
+  if(!data.length)return;
+
+  const method=$("method").value;
+
+  const windowSize=Number($("window").value);
+
+  const stats=getStats(data,windowSize);
+
+  const result=predict(method,stats);
+
+  $("numbers").innerHTML=balls(result);
+
+  $("predictionInfo").textContent=
+
+    methods[method]+"方式 / 直近"+
+
+    windowSize+"回";
+
+}
+
+function analyze(){
+
+  if(!data.length)return;
+
+  const period=Number($("period").value);
+
+  const order=$("order").value;
+
+  const target=period===0
+
+    ?data:data.slice(-period);
+
+  const stats=getStats(data,target.length);
+
+  const rows=Array.from(
+
+    {length:43},(_,i)=>({
+
+      n:i+1,
+
+      count:stats.freq[i+1],
+
+      gap:stats.gap[i+1]
+
+    })
 
   );
 
   if(order==="frequency"){
 
-    stats.sort((a,b)=>b.count-a.count);
+    rows.sort((a,b)=>b.count-a.count);
 
   }else if(order==="rare"){
 
-    stats.sort((a,b)=>a.count-b.count);
+    rows.sort((a,b)=>a.count-b.count);
 
   }else if(order==="gap"){
 
-    stats.sort((a,b)=>b.gap-a.gap);
-
-  }else{
-
-    stats.sort((a,b)=>a.n-b.n);
+    rows.sort((a,b)=>b.gap-a.gap);
 
   }
 
-  const max = Math.max(
+  const max=Math.max(
 
-    1,...stats.map(s=>s.count)
+    1,...rows.map(s=>s.count)
 
   );
 
-  document.getElementById("summary")
+  $("summary").textContent=
 
-    .textContent =
+    "対象："+target.length+
 
-    "対象："+target.length+"回 / 理論出現率：13.95%";
+    "回 / 理論出現率：13.95%";
 
-  document.getElementById("ranking")
+  $("ranking").innerHTML=rows.map(s=>`
 
-    .innerHTML = stats.map(s=>`
+    <tr>
 
-      <tr>
+      <td>${s.n}</td>
 
-        <td>${s.n}</td>
+      <td>${s.count}回</td>
 
-        <td>${s.count}回</td>
+      <td>${(s.count/target.length*100).toFixed(1)}%</td>
 
-        <td>${s.rate.toFixed(1)}%</td>
+      <td>
 
-        <td>
+        <div class="track">
 
-          <div class="track">
+          <div class="bar"
 
-            <div class="bar"
-
-              style="width:${s.count/max*100}%">
-
-            </div>
+          style="width:${s.count/max*100}%">
 
           </div>
 
-        </td>
+        </div>
 
-        <td>${s.gap}回</td>
+      </td>
+
+      <td>${s.gap}回</td>
+
+    </tr>
+
+  `).join("");
+
+}
+
+async function backtest(){
+
+  if(!data.length)return;
+
+  const button=$("testButton");
+
+  button.disabled=true;
+
+  $("testResult").innerHTML="";
+
+  $("distribution").innerHTML="";
+
+  const windowSize=Number($("window").value);
+
+  const requested=Number($("testCount").value);
+
+  const start=requested===0
+
+    ?windowSize
+
+    :Math.max(windowSize,data.length-requested);
+
+  const total=data.length-start;
+
+  if(total<=0){
+
+    $("testStatus").textContent="データ不足";
+
+    button.disabled=false;
+
+    return;
+
+  }
+
+  const results=Object.keys(methods).map(key=>({
+
+    key,
+
+    sum:0,
+
+    hits:Array(7).fill(0)
+
+  }));
+
+  try{
+
+    for(let i=start;i<data.length;i++){
+
+      const history=data.slice(0,i);
+
+      const actual=data[i].nums;
+
+      const stats=getStats(history,windowSize);
+
+      for(const result of results){
+
+        const prediction=predict(result.key,stats);
+
+        const hit=prediction.filter(
+
+          n=>actual.includes(n)
+
+        ).length;
+
+        result.sum+=hit;
+
+        result.hits[hit]++;
+
+      }
+
+      if((i-start)%20===0){
+
+        $("testStatus").textContent=
+
+          "検証中："+(i-start+1)+"/"+total;
+
+        await new Promise(
+
+          resolve=>setTimeout(resolve,0)
+
+        );
+
+      }
+
+    }
+
+    results.sort((a,b)=>b.sum-a.sum);
+
+    $("testResult").innerHTML=results.map(r=>`
+
+      <tr>
+
+        <td>${methods[r.key]}</td>
+
+        <td>${(r.sum/total).toFixed(4)}</td>
+
+        <td>${r.hits.slice(3).reduce((a,b)=>a+b,0)}回</td>
 
       </tr>
 
     `).join("");
 
-}
+    $("distribution").innerHTML=results.map(r=>`
 
-generate();
+      <tr>
+
+        <td>${methods[r.key]}</td>
+
+        ${r.hits.map(h=>"<td>"+h+"</td>").join("")}
+
+      </tr>
+
+    `).join("");
+
+    $("testStatus").textContent=
+
+      total+"回の検証完了 / 分析期間"+
+
+      windowSize+"回";
+
+  }catch(e){
+
+    $("testStatus").textContent=
+
+      "エラー："+e.message;
+
+  }finally{
+
+    button.disabled=false;
+
+  }
+
+}
 
 loadData();
 
